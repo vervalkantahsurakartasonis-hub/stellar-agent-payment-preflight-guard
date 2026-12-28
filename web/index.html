@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Payment Pre-flight Guard — Stellar Testnet Demo</title>
+<meta name="description" content="Read-only pre-flight checks for agent-initiated Stellar payments, verified live against Horizon testnet before anything is signed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✓</span>
+      <div>
+        <h1>Agent Payment Pre-flight Guard</h1>
+        <p>Verify a Stellar payment intent <em>before</em> an agent signs anything.</p>
+      </div>
+    </div>
+    <span class="badge badge-testnet">TESTNET ONLY</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="notice" role="note">
+    <strong>Testnet-only, read-only demo.</strong>
+    Checks run live against the public Horizon testnet
+    (<code>horizon-testnet.stellar.org</code>) from your browser.
+    No private keys are requested, nothing is signed, and no transaction is submitted.
+    A <strong>PASS</strong> means “safe to hand to a signer”, not “payment sent”.
+  </section>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="intent-heading">
+      <h2 id="intent-heading">Payment intent</h2>
+
+      <div class="presets">
+        <span>Try a preset:</span>
+        <button type="button" id="preset-pass" class="btn btn-ghost">▶ PASS example</button>
+        <button type="button" id="preset-block" class="btn btn-ghost">▶ BLOCK example</button>
+      </div>
+      <p class="hint">
+        Presets use public testnet accounts. The BLOCK preset pays a valid-format
+        address that does not exist on testnet — a classic agent mistake this guard catches.
+      </p>
+
+      <form id="intent-form" novalidate>
+        <label>
+          From (sender account)
+          <input id="from" name="from" type="text" spellcheck="false" autocomplete="off"
+                 placeholder="G…" required>
+        </label>
+
+        <label>
+          To (destination account)
+          <input id="to" name="to" type="text" spellcheck="false" autocomplete="off"
+                 placeholder="G…" required>
+        </label>
+
+        <div class="row">
+          <label>
+            Asset
+            <input id="asset" name="asset" type="text" spellcheck="false" autocomplete="off"
+                   value="XLM" placeholder="XLM or CODE:ISSUER" required>
+            <span class="hint">Native <code>XLM</code>, or issued asset as <code>CODE:ISSUER</code>.</span>
+          </label>
+          <label>
+            Amount
+            <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off"
+                   placeholder="10" required>
+          </label>
+        </div>
+
+        <label>
+          Memo <span class="optional">(optional, max 28 bytes)</span>
+          <input id="memo" name="memo" type="text" autocomplete="off"
+                 placeholder="e.g. invoice-1042">
+        </label>
+
+        <fieldset>
+          <legend>Local agent policy</legend>
+          <label>
+            Daily limit <span class="optional">(in the asset above; blank = no limit)</span>
+            <input id="daily-limit" name="daily-limit" type="text" inputmode="decimal"
+                   autocomplete="off" placeholder="100">
+          </label>
+          <label>
+            Destination allowlist <span class="optional">(optional, one G… address per line)</span>
+            <textarea id="allowlist" name="allowlist" rows="3" spellcheck="false"
+                      placeholder="G…&#10;G…"></textarea>
+          </label>
+        </fieldset>
+
+        <button type="submit" id="check-btn" class="btn btn-primary">Run pre-flight check</button>
+        <p class="hint">Checks: address format &amp; checksum · sender &amp; destination exist ·
+          sender reserve &amp; balance · destination trustline &amp; issuer ·
+          SEP-29 memo-required · daily limit · allowlist.</p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="result-heading">
+      <h2 id="result-heading">Result</h2>
+      <div id="verdict" class="verdict verdict-idle" aria-live="polite">
+        <span class="verdict-word">—</span>
+        <span class="verdict-sub">Fill in an intent (or load a preset) and run the check.</span>
+      </div>
+      <ul id="checks" class="checks"></ul>
+      <p id="meta" class="hint"></p>
+    </section>
+  </div>
+
+  <footer>
+    <p>Agent Payment Pre-flight Guard · Stellar Hacks demo · Horizon testnet, read-only ·
+       No keys, no signing, no submission from this page.</p>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

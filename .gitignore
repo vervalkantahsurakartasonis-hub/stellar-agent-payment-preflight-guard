@@ -1,0 +1,4 @@
+node_modules/
+.preflight-guard-state.json
+*.key
+.env
